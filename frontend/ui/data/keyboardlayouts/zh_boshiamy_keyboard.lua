@@ -34,17 +34,21 @@ local ime = IME:new {
 ime.getHintChars = function(self)
     self.hint_char_count = 0
     self.on_stage_char_count = 0
+    -- Show the selected character of every pending stack entry, like the
+    -- generic IME does, so a new entry never wipes earlier pending characters.
     local hint_chars = ""
-    local imex = self:getImex() or { code = "", candi = {}, index = 1, char = "" }
-
-    if imex.code and #imex.code > 0 then
-        -- Display selected character candidate on stage if available
-        if imex.char and imex.char ~= "" then
-            hint_chars = hint_chars .. imex.char
-            self.on_stage_char_count = self.on_stage_char_count + #util.splitToChars(imex.char)
+    local stack = self:getStack() or {}
+    for i = 1, #stack do
+        local char = stack[i].char
+        if char and char ~= "" then
+            hint_chars = hint_chars .. char
+            self.on_stage_char_count = self.on_stage_char_count + #util.splitToChars(char)
         end
+    end
 
-        -- Display composition roots (uppercase) in parentheses/brackets e.g. " (ABC)"
+    local imex = stack[#stack]
+    if imex and imex.code and #imex.code > 0 then
+        -- Display composition roots (uppercase) in parentheses e.g. " (ABC)"
         local upper_code = imex.code:upper()
         hint_chars = hint_chars .. " (" .. upper_code .. ")"
         self.hint_char_count = self.hint_char_count + #upper_code + 3
@@ -199,6 +203,8 @@ local wrapInputBox = function(inputbox)
         table.insert(wrappers, util.wrapMethod(inputbox, "onTapTextBox", nil, separate))
         table.insert(wrappers, util.wrapMethod(inputbox, "onHoldTextBox", nil, separate))
         table.insert(wrappers, util.wrapMethod(inputbox, "onSwipeTextBox", nil, separate))
+        -- Switching layouts must commit the pending composition first
+        table.insert(wrappers, util.wrapMethod(inputbox, "onSwitchingKeyboardLayout", nil, separate))
 
         table.insert(wrappers, util.wrapMethod(inputbox, "addChars", wrappedAddChars, nil))
         table.insert(wrappers, util.wrapMethod(inputbox, "leftChar", wrappedLeftChar, nil))
