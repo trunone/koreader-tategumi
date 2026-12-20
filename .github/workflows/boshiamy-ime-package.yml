@@ -4,15 +4,20 @@ on:
   push:
     paths:
       - 'frontend/ui/data/keyboardlayouts/zh_boshiamy*'
+      - 'frontend/ui/data/keyboardlayouts/generic_ime.lua'
       - 'frontend/ui/language.lua'
       - 'frontend/ui/widget/virtualkeyboard.lua'
       - '.github/workflows/boshiamy-ime-package.yml'
   pull_request:
     paths:
       - 'frontend/ui/data/keyboardlayouts/zh_boshiamy*'
+      - 'frontend/ui/data/keyboardlayouts/generic_ime.lua'
       - 'frontend/ui/language.lua'
       - 'frontend/ui/widget/virtualkeyboard.lua'
       - '.github/workflows/boshiamy-ime-package.yml'
+
+permissions:
+  contents: read
 
 jobs:
   package:
@@ -28,6 +33,7 @@ jobs:
 
           cp frontend/ui/data/keyboardlayouts/zh_boshiamy_data.lua dist/koreader/frontend/ui/data/keyboardlayouts/
           cp frontend/ui/data/keyboardlayouts/zh_boshiamy_keyboard.lua dist/koreader/frontend/ui/data/keyboardlayouts/
+          cp frontend/ui/data/keyboardlayouts/generic_ime.lua dist/koreader/frontend/ui/data/keyboardlayouts/
           cp frontend/ui/language.lua dist/koreader/frontend/ui/
           cp frontend/ui/widget/virtualkeyboard.lua dist/koreader/frontend/ui/widget/
 
